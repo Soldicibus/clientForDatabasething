@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import useDebouncedCallback from "../hooks/useDebouncedCallback";
 import useThrottledCallback from "../hooks/useThrottledCallback";
+import { useUserCount } from "../context/UserCountContext";
 import "../style.css";
 
 export default function SuperAdminPanel() {
@@ -10,13 +11,22 @@ export default function SuperAdminPanel() {
   const [editedUsers, setEditedUsers] = useState({}); // тимчасові зміни
   const [inputValue, setInputValue] = useState("");   // миттєвий input
   const [search, setSearch] = useState("");           // debounce для фільтру
+  
+  const { count: totalUsers, fetchUserCount } = useUserCount();
 
   const [newUser, setNewUser] = useState({ name: "", email: "", role: "User", password: "" });
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/user/all")
+    const url = import.meta.env?.VITE_API_URL + `/user/all` || "http://localhost:5000/api/user/all";
+    if (import.meta.env?.VITE_DEV === "true") {
+      console.log(`[AJAX] GET ${url}`);
+    }
+    fetch(url)
       .then((res) => res.json())
       .then((data) => {
+        if (import.meta.env?.VITE_DEV === "true") {
+          console.log(`[AJAX] Response from ${url}:`, data);
+        }
         setUsers(data);
         setLoading(false);
       })
@@ -24,6 +34,8 @@ export default function SuperAdminPanel() {
         setError(err.message);
         setLoading(false);
       });
+      
+    fetchUserCount();
   }, []);
 
   const debouncedSetSearch = useDebouncedCallback((value) => setSearch(value), 300);
@@ -57,12 +69,19 @@ export default function SuperAdminPanel() {
       };
 
       try {
-        const res = await fetch(`http://localhost:5000/api/user/${id}`, {
+        const url = import.meta.env?.VITE_API_URL + `/user/${id}` || `http://localhost:5000/api/user/${id}`;
+        if (import.meta.env?.VITE_DEV === "true") {
+          console.log(`[AJAX] PUT ${url}`, updatedUser);
+        }
+        const res = await fetch(url, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(updatedUser),
         });
         const updated = await res.json();
+        if (import.meta.env?.VITE_DEV === "true") {
+          console.log(`[AJAX] Response from ${url}:`, updated);
+        }
 
         setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
 
@@ -88,15 +107,23 @@ export default function SuperAdminPanel() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/user", {
+      const url = import.meta.env?.VITE_API_URL + `/user` || "http://localhost:5000/api/user";
+      if (import.meta.env?.VITE_DEV === "true") {
+        console.log(`[AJAX] POST ${url}`, newUser);
+      }
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newUser),
       });
       const added = await res.json();
+      if (import.meta.env?.VITE_DEV === "true") {
+        console.log(`[AJAX] Response from ${url}:`, added);
+      }
       setUsers((prev) => [...prev, added]);
       setNewUser({ name: "", email: "", role: "User", password: "" });
       alert("New user added successfully!");
+      fetchUserCount(); // Оновлюємо лічильник користувачів
     } catch (err) {
       alert("Failed to add user: " + err.message);
     }
@@ -113,6 +140,7 @@ export default function SuperAdminPanel() {
     <main className="table">
       <div className="table__header">
         <h1>SuperAdmin Panel</h1>
+        <p>Total Users: {totalUsers}</p>
         <input
           placeholder="Search user..."
           value={inputValue}

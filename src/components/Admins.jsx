@@ -14,9 +14,16 @@ export default function AdminPanel() {
 
   // Завантаження користувачів
   useEffect(() => {
-    fetch("http://localhost:5000/api/user/all")
+    const url = import.meta.env?.VITE_API_URL + `/user/all` ||"http://localhost:5000/api/user/all";
+    if (import.meta.env?.VITE_DEV === "true") {
+      console.log(`[AJAX] GET ${url}`);
+    }
+    fetch(url)
       .then((res) => res.json())
       .then((data) => {
+        if (import.meta.env?.VITE_DEV === "true") {
+          console.log(`[AJAX] Response from ${url}:`, data);
+        }
         setUsers(data);
         setLoading(false);
       })
@@ -35,7 +42,11 @@ export default function AdminPanel() {
 
   const deleteUserImmediate = useCallback(async (id) => {
     try {
-      await fetch(`http://localhost:5000/api/user/${id}`, { method: "DELETE" });
+      const url = import.meta.env?.VITE_API_URL + `/user/${id}` || `http://localhost:5000/api/user/${id}`;
+      if (import.meta.env?.VITE_DEV === "true") {
+        console.log(`[AJAX] DELETE ${url}`);
+      }
+      await fetch(url, { method: "DELETE" });
       setUsers((prev) => prev.filter((u) => u.id !== id));
     } catch (err) {
       alert("Failed to delete user: " + err.message);
@@ -48,7 +59,11 @@ export default function AdminPanel() {
     async (id) => {
       if (!newPassword) return alert("Enter a new password");
       try {
-        await fetch(`http://localhost:5000/api/user/${id}/pass`, {
+        const url = import.meta.env?.VITE_API_URL + `/user/${id}/pass` || `http://localhost:5000/api/user/${id}/pass`;
+        if (import.meta.env?.VITE_DEV === "true") {
+          console.log(`[AJAX] PUT ${url}`, { id, newPassword });
+        }
+        await fetch(url, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id, newPassword }),

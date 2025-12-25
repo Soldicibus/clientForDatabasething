@@ -5,22 +5,25 @@ import Header from "./components/Header";
 import Users from "./components/Users";
 import Admins from "./components/Admins";
 import SuperAdmins from "./components/SuperAdmins";
+import { UserCountProvider } from "./context/UserCountContext";
 
 function App() {
   return (
-    <BrowserRouter>
+    <UserCountProvider>
+      <BrowserRouter>
 
-      <Header />
+        <Header />
 
-      <Routes>
-        <Route path="/users" element={<Users />} />
-        <Route path="/admins" element={<Admins />} />
-        <Route path="/superadmins" element={<SuperAdmins />} />
-        <Route path="/" element={<h2>Hello World!</h2>} />
-        <Route path="*" element={<h1 style={{color:'white'}}>404 Not Found</h1>} />
-      </Routes>
+        <Routes>
+          <Route path="/users" element={<Users />} />
+          <Route path="/admins" element={<Admins />} />
+          <Route path="/superadmins" element={<SuperAdmins />} />
+          <Route path="/" element={<h2>Hello World!</h2>} />
+          <Route path="*" element={<h1 style={{color:'white'}}>404 Not Found</h1>} />
+        </Routes>
 
-    </BrowserRouter>
+      </BrowserRouter>
+    </UserCountProvider>
   );
 }
 

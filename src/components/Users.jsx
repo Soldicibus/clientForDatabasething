@@ -12,9 +12,16 @@ export default function Users() {
   const [search, setSearch] = useState(""); // для debounce
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/user/all")
+    const url = import.meta.env?.VITE_API_URL + `/user/all` || "http://localhost:5000/api/user/all";
+    if (import.meta.env?.VITE_DEV === "true") {
+      console.log(`[AJAX] GET ${url}`);
+    }
+    fetch(url)
       .then((res) => res.json())
       .then((data) => {
+        if (import.meta.env?.VITE_DEV === "true") {
+          console.log(`[AJAX] Response from ${url}:`, data);
+        }
         setUsers(data);
         setLoading(false);
       })
